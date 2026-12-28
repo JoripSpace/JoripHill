@@ -1,9 +1,11 @@
 import {INK,church,cut,dice,glow,halo,house,peaks,pine,sky,village} from './draw.js'
 
 const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches
-const hero=$('#hero'),canvas=$('#scene'),grip=$('#rope'),count=$('#count'),c=canvas.getContext('2d'),clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
-const sheet=()=>document.createElement('canvas'),night=sheet(),morning=sheet(),front=[sheet(),sheet()],lamp=halo()
-let W=1,H=1,k=1,homes=[],spot=null,flakes=[],waves=[],people=[],angle=0,speed=0,armed=1,pull=0,held=null,warm=0,time=0,last=0,running=false,seen=true,rung=0,shown=-1,puffs=[]
+const hero=$('#hero'),box=$('#scene'),grip=$('#rope'),count=$('#count'),clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
+// 움직이지 않는 그림은 층으로 깔아 두고, 불빛은 바뀔 때만, 종·눈·사람만 매번 다시 그린다.
+const sheet=()=>document.createElement('canvas'),night=sheet(),morning=sheet(),lights=sheet(),front=[sheet(),sheet()],canvas=sheet(),lamp=halo(),c=canvas.getContext('2d')
+box.append(night,morning,lights,...front,canvas)
+let W=1,H=1,k=1,homes=[],spot=null,glowed=-1,flakes=[],waves=[],people=[],angle=0,speed=0,armed=1,pull=0,held=null,warm=0,time=0,last=0,running=false,seen=true,rung=0,shown=-1,puffs=[]
 
 function build(){
  W=hero.clientWidth;H=hero.clientHeight;k=Math.min(devicePixelRatio||1,2,Math.sqrt(6e6/(W*H)));const tall=W<H*.8,was=homes.map(h=>h.lit)
@@ -13,8 +15,8 @@ function build(){
   const f=front[i],y=f.getContext('2d');f.width=sh.width;f.height=sh.height;y.scale(k,k);spot=church(y,W,H,tall)
   for(const [t,mode] of [[x,'multiply'],[y,'source-atop']])if(!i){const g=t.createLinearGradient(0,H*.1,0,H),a=mode==='multiply'?1:.34;t.globalCompositeOperation=mode;g.addColorStop(0,a<1?`rgb(70 125 180/${a})`:'#b7cfe6');g.addColorStop(1,a<1?`rgb(60 115 175/${a})`:'#a9c4e0');t.fillStyle=g;t.fillRect(0,0,W,H);t.globalCompositeOperation='source-over'}
  }
- canvas.width=night.width;canvas.height=night.height
- const [ax,ay,aw]=spot.arch,hid=h=>h.x>ax-aw*.7&&h.x<ax+aw*3.4&&h.y<H*.8||front[0].getContext('2d').getImageData(clamp(h.x,1,W-2)*k|0,clamp(h.y-h.s*.3,1,H-2)*k|0,1,1).data[3]>0;homes=homes.filter(h=>!hid(h));homes.push({...spot.home,church:true});homes.forEach((h,i)=>{h.lit=was[i]||0;h.goal=h.lit?1:0;h.wait=0;h.far=Math.hypot(h.x-spot.bell[0],(h.y-spot.bell[1])*1.25)})
+ canvas.width=lights.width=night.width;canvas.height=lights.height=night.height;glowed=-1
+ const mask=sheet(),mw=mask.width=Math.ceil(W/6),mh=mask.height=Math.ceil(H/6),mx=mask.getContext('2d');mx.drawImage(front[0],0,0,mw,mh);const inked=mx.getImageData(0,0,mw,mh).data,[ax,,aw]=spot.arch,hid=h=>h.x>ax-aw*.7&&h.x<ax+aw*3.4&&h.y<H*.8||inked[(clamp((h.y-h.s*.3)/6|0,0,mh-1)*mw+clamp(h.x/6|0,0,mw-1))*4+3]>0;homes=homes.filter(h=>!hid(h));homes.push({...spot.home,church:true});homes.forEach((h,i)=>{h.lit=was[i]||0;h.goal=h.lit?1:0;h.wait=0;h.far=Math.hypot(h.x-spot.bell[0],(h.y-spot.bell[1])*1.25)})
  const r=dice(3);flakes=Array.from({length:Math.round(clamp(W*H/9000,60,190))},()=>({x:r()*W,y:r()*H,s:(1+r()*r()*3.4)*H/860,v:18+r()*34,p:r()*9}))
  people=Array.from({length:14},(_,i)=>({t:1.02+i*.045+r()*.02,v:.017+r()*.006,ink:[INK.red,'#1d3557','#f0a63a','#3f6b52','#e9e2d2'][i%5],s:.85+r()*.3,go:false}))
  place()
@@ -29,7 +31,7 @@ function sound(power){
  const t=audio.currentTime+.01,out=audio.createGain(),low=audio.createBiquadFilter();low.type='lowpass';low.frequency.value=3400;out.gain.value=.30*clamp(power,.35,1);out.connect(low).connect(audio.destination)
  for(const [m,g,d] of [[.5,.55,7],[1,.8,5.500],[1.003,.4,5.2],[1.19,.55,3.8],[1.5,.28,3],[2,.5,2.6],[2.52,.18,1.500],[3.01,.16,1.1],[4.17,.12,.7],[5.4,.08,.4]]){const o=audio.createOscillator(),a=audio.createGain();o.frequency.value=262*m;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.006);a.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(a).connect(out);o.start(t);o.stop(t+d+.05)}
 }
-function strike(power){waves.push({r:spot.u*50,p:clamp(power,.3,1),end:rung?1e5:spot.u*330});if(waves.length>7)waves.shift();sound(power)}
+function strike(power){waves.push({r:spot.u*50,p:clamp(power,.3,1),end:rung?1e5:spot.u*330});if(waves.length>4)waves.shift();sound(power)}
 
 function tick(dt){
  time+=dt
@@ -65,11 +67,10 @@ function bell(){
  c.fillStyle='#b77a20';c.fillRect(-r*.14,-r*.14,r*.28,r*.34);c.restore()
 }
 function draw(){
- c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.drawImage(night,0,0);if(warm>.004){c.globalAlpha=warm;c.drawImage(morning,0,0);c.globalAlpha=1}
- c.setTransform(k,0,0,k,0,0)
- for(const h of homes)if(!h.church)glow(c,h,h.lit*(1+.06*Math.sin(time*3+h.x)),lamp,1-warm*.6)
+ const lit=homes.reduce((a,h)=>a+h.lit,0)+Math.round(warm*24)/6;if(lit!==glowed){glowed=lit;const l=lights.getContext('2d');l.setTransform(k,0,0,k,0,0);l.clearRect(0,0,W,H);for(const h of homes)if(!h.church)glow(l,h,h.lit,lamp,1-warm*.6)}
+ const w2=warm.toFixed(3);if(morning.style.opacity!==w2){morning.style.opacity=front[1].style.opacity=w2;morning.style.visibility=front[1].style.visibility=warm<.004?'hidden':'visible'}
+ c.setTransform(k,0,0,k,0,0);c.globalAlpha=1;c.clearRect(0,0,W,H)
  c.fillStyle='#dfe9ec';for(const p of puffs){c.globalAlpha=.7*(1-p.a)*Math.min(1,p.a*6);c.beginPath();c.arc(p.x,p.y,p.s*(1+p.a*2.6),0,7);c.fill()}c.globalAlpha=1
- c.setTransform(1,0,0,1,0,0);c.drawImage(front[0],0,0);if(warm>.004){c.globalAlpha=warm;c.drawImage(front[1],0,0);c.globalAlpha=1}c.setTransform(k,0,0,k,0,0)
  const nave=homes.at(-1);if(nave.lit){for(const q of nave.panes){c.globalAlpha=nave.lit;c.fillStyle=INK.lamp;c.beginPath();c.moveTo(q[0],q[1]+q[3]);c.lineTo(q[0],q[1]+q[2]/2);c.arc(q[0]+q[2]/2,q[1]+q[2]/2,q[2]/2,Math.PI,0);c.lineTo(q[0]+q[2],q[1]+q[3]);c.fill();c.fillStyle='#a8501a';c.fillRect(q[0]+q[2]*.46,q[1],q[2]*.08,q[3]);c.fillRect(q[0],q[1]+q[3]*.42,q[2],q[2]*.08);c.globalAlpha=nave.lit*.7;c.drawImage(lamp,q[0]-q[2]*2,q[1]-q[3]*.6,q[2]*5,q[3]*2.4)}c.globalAlpha=1}
  bell()
  // 줄
@@ -104,7 +105,7 @@ let size=0;new ResizeObserver(()=>{clearTimeout(size);size=setTimeout(()=>{if(Ma
 new IntersectionObserver(([e])=>{seen=e.isIntersecting;wake()}).observe(hero)
 document.addEventListener('visibilitychange',wake)
 build();if(calm){homes.forEach(h=>{h.lit=h.goal=1});warm=1}
-canvas.classList.add('on');draw();wake()
+box.classList.add('on');draw();wake()
 if(!calm)setTimeout(()=>{if(!rung)kick(.62)},1100)
 
 // 구역 모임: 마을마다 작은 풍경을 그리고, 고르면 그 마을에 불이 켜진다.
