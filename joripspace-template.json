@@ -1,11 +1,10 @@
 {
   "schema_version": 1,
-  "template_id": "template_2aba5534362769ff7f457ec1",
-  "slug": "jorip-wedding",
-  "name": "Jorip 청첩장",
-  "version": "1.0.2",
-  "description": "사진과 예식 정보, 오시는 길, 계좌번호를 담은 모바일 청첩장 템플릿입니다. 하객은 참석 여부를 보내고 방명록에 축하 메시지를 남길 수 있습니다.",
-  "category": "general",
+  "slug": "jorip-hill",
+  "name": "언덕 위 교회 Jorip",
+  "version": "1.0.0",
+  "description": "마을과 가까운 교회를 위한 홈페이지 템플릿입니다. 종 줄을 당기면 종소리가 퍼지며 눈 덮인 마을의 집마다 불이 켜집니다. 예배 시간과 이번 주 주보, 차량 시간표, 구역 모임을 알리고 차량과 방문 신청을 받으세요.",
+  "category": "community",
   "source_root": ".",
   "default_ref": "main",
   "manifest_path": "joripspace-template.json"
