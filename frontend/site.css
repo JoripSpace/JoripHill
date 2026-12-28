@@ -80,3 +80,6 @@ footer{display:flex;flex-wrap:wrap;gap:8px 40px;padding:36px clamp(20px,4.4vw,72
  .areas ul,.words li,#fields{grid-template-columns:minmax(0,1fr)}.areas canvas{height:230px}footer span:last-child{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+aside{padding:8px 20px;background:#0b1626;color:#fff;font-size:15px;text-align:center}
+.hero{height:calc(100svh - 42px)}
+aside a{color:inherit;font-weight:700}
