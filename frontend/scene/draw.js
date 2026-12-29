@@ -68,7 +68,7 @@ export function village(c,W,H,tall){
 }
 // 교회가 선 앞 언덕. 종탑과 종 자리, 문까지 오르는 길을 돌려준다.
 export function church(c,W,H,tall){
- const r=dice(9),u=(tall?.64:1)*H/860,cx=W*(tall?.62:.725),gy=H*(tall?.80:.79),tw=176*u,top=gy-(tall?362:432)*u
+ const r=dice(9),u=(tall?.64:1)*H/860,cx=W*(tall?.62:.725),gy=H*(tall?.80:.79),tw=176*u,top=gy-(tall?362:388)*u
  const hump=x=>{const d=(x-cx-90*u)/(W*(tall?.75:.40));return gy+4*u+(1-Math.exp(-d*d*2.2))*H*.30}
  c.fillStyle='#f7faf6';c.beginPath();c.moveTo(0,H+9);for(let x=0;x<=W+10;x+=10)c.lineTo(x,hump(x));c.lineTo(W,H+9);c.fill()
  c.fillStyle=INK.shade;for(let i=0;i<150;i++){const x=r()*W,y=hump(x)+(14+Math.pow(r(),1.3)*220)*u,sl=(hump(x+4)-hump(x-4))/8;cut(c,x,y,(50+r()*150)*u,Math.atan(sl)+(r()-.5)*.08,(2+r()*5)*u)}
