@@ -97,3 +97,13 @@ header{gap:20px;align-items:center}
 /* 가운데로 모으기 */
 @media(min-width:761px){.worship,.areas,.words{text-align:center}.worship ul,.areas ul,.words ul{text-align:left}.words ul{max-width:1040px;margin-inline:auto}}
 @media(min-width:1101px){.bus{text-align:center}.bus ol{text-align:left}.road::before,.road::after{left:-50vw;right:-50vw}}
+
+/* 휴대폰 길이 줄이기 */
+@media(max-width:760px){
+ .worship ul{gap:22px;margin-top:28px}.worship h3{font-size:27px}.worship b{font-size:36px}.worship b span{font-size:21px}.worship p{margin-top:4px;line-height:1.5}
+ .front{aspect-ratio:4/3}.front img{object-position:50% 30%}.leaf:not(.front){padding:26px 22px}.leaf>h3{font-size:30px;margin-bottom:8px}.left li{padding:9px 0;font-size:17px}.left li b{font-size:22px}.right li+li{margin-top:16px}
+ .road{margin-top:34px;padding-left:104px}.road ol{gap:20px}.road b{font-size:30px}.road h3{margin:2px 0 0;font-size:23px}.road li::before{left:-60px}
+ .areas ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px;margin-top:28px}.areas canvas{height:128px}.areas h3{margin:12px 0 2px;font-size:25px}.areas p{padding-right:0;font-size:16px;line-height:1.5}.areas p+p{margin-top:4px}.areas li:last-child:nth-child(odd){grid-column:1/-1}
+ .words ul{margin-top:22px}.words li{padding:16px 0}.words p{font-size:18px;line-height:1.5}
+ .way dl{margin-top:24px;gap:14px}.way dd{font-size:17px}.way dd a{font-size:34px}#fields{gap:20px}.agree{margin:20px 0 16px}
+}
